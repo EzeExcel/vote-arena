@@ -1,4 +1,9 @@
 -- Vote Arena database schema (Cloudflare D1 / SQLite)
+-- Voting policy:
+--   * One free vote per verified voter in EACH category of a competition.
+--   * Paid votes are a separate path; voters may purchase multiple votes without a
+--     platform-imposed quantity cap. Every paid batch must have a unique verified
+--     payment reference and must be recorded only by the trusted payment webhook.
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS admins (
@@ -72,7 +77,8 @@ CREATE TABLE IF NOT EXISTS votes (
   )
 );
 
--- One free vote per verified voter, per category, per competition.
+-- Exactly one free vote per voter/category/competition.
+-- This does not limit paid vote batches: each batch has its own payment reference.
 CREATE UNIQUE INDEX IF NOT EXISTS one_free_vote_per_voter_category
 ON votes(voter_id, competition_id, category_id)
 WHERE vote_type = 'free';
