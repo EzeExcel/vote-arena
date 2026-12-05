@@ -163,6 +163,12 @@ export default {
       }
 
       const categoryMatch = path.match(/^\/api\/admin\/competitions\/([a-f0-9-]+)\/categories$/i);
+      if (request.method === "GET" && categoryMatch) {
+        const competition = await env.DB.prepare("SELECT id FROM competitions WHERE id = ?").bind(categoryMatch[1]).first();
+        if (!competition) return response({ error: "Competition not found." }, 404, origin);
+        const rows = await env.DB.prepare("SELECT id,name,description,sort_order FROM categories WHERE competition_id = ? ORDER BY sort_order,name").bind(competition.id).all();
+        return response({ categories: rows.results || [] }, 200, origin);
+      }
       if (request.method === "POST" && categoryMatch) {
         const body = await bodyJson(request);
         if (!body || !validText(body.name, 100)) return response({ error: "Category name is required." }, 400, origin);
