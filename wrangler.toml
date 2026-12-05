@@ -1,0 +1,11 @@
+name = "vote-arena-api"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-05"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vote-arena-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[vars]
+ALLOWED_ORIGINS = ""
