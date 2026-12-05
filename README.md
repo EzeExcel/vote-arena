@@ -19,16 +19,17 @@ Competition voting platform. The repository is being built in stages.
 
 Do not deploy until the D1 database ID has been configured. Do not put API keys, admin passwords, or payment secrets in this repository.
 
-## Important voting rules
+## Confirmed voting rules
 
-- Public competition APIs never return live vote totals.
-- Results are only returned after an administrator changes a competition to `published` and sets `results_published_at`.
-- Free votes are limited by a database uniqueness constraint to one verified voter per category per competition.
-- Paid votes must only be recorded after server-side payment-provider verification. A browser request must never be trusted to mark a payment as successful.
+- **Free voting:** one free vote per verified voter in every category of a competition. A voter may cast one free vote in Category A and another in Category B.
+- **Paid voting:** a separate voting option/session. A voter can buy multiple votes for a contestant; there is no application-level lifetime cap on paid vote quantity. Each paid batch must have its own unique payment reference.
+- **Payment verification:** paid votes are credited only after the server verifies the payment directly with the payment provider and safely processes its webhook. The browser cannot declare a payment successful.
+- **Hidden results:** public APIs do not expose live vote totals. Results are available only after the competition is closed and an administrator explicitly publishes them.
+- **Competition creation:** restricted to authenticated platform administrators.
 
 ## Planned next stages
 
 1. Admin authentication and competition management.
 2. Voter email verification and free-vote endpoint.
-3. Paystack checkout and verified webhook processing.
+3. Separate paid-vote checkout and verified Paystack webhook processing.
 4. Deployment, testing, and admin dashboard.
