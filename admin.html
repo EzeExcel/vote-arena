@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071b17">
+<title>Vote Arena — Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#071b17;--panel:#102923;--green:#27c28a;--gold:#e8c77b;--text:#f4f7f4;--muted:#a8b9b1;--line:rgba(255,255,255,.12);--red:#ff8e86}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,rgba(39,194,138,.12),transparent 36%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}.wrap{width:min(1050px,calc(100% - 32px));margin:auto}header{border-bottom:1px solid var(--line);padding:19px 0}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-weight:850;letter-spacing:.06em}.mark{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--green);color:#06231a;margin-right:9px}.muted{color:var(--muted)}main{padding:42px 0 70px}.intro{margin-bottom:28px}.eyebrow{color:var(--gold);text-transform:uppercase;font-size:11px;letter-spacing:.16em;font-weight:800}h1{font-size:clamp(30px,5vw,43px);letter-spacing:-.04em;margin:8px 0}h2{font-size:20px;margin:0 0 17px}.panel{background:rgba(16,41,35,.9);border:1px solid var(--line);border-radius:18px;padding:23px;margin:17px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;gap:7px;margin-bottom:14px}label{font-size:12px;color:var(--muted);font-weight:700}input,textarea,select{width:100%;background:#081e18;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font:inherit;outline:none}input:focus,textarea:focus{border-color:var(--green)}textarea{min-height:85px;resize:vertical}.btn{border:1px solid var(--line);border-radius:10px;padding:11px 16px;background:transparent;color:var(--text);font-weight:750;cursor:pointer}.primary{background:var(--green);color:#06231a;border-color:var(--green)}.danger{color:var(--red)}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.split{display:flex;justify-content:space-between;align-items:center;gap:15px}.hidden{display:none!important}.notice{padding:12px 14px;border-radius:10px;background:rgba(39,194,138,.1);border:1px solid rgba(39,194,138,.24);color:#b8f2d8;margin:12px 0}.error{background:rgba(255,100,100,.1);border-color:rgba(255,100,100,.25);color:#ffc0bb}.item{padding:15px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.pill{font-size:11px;color:var(--gold);border:1px solid rgba(232,199,123,.28);border-radius:99px;padding:4px 9px}.small{font-size:12px}.list{margin-top:8px}.section-actions{display:flex;gap:8px;flex-wrap:wrap}.empty{color:var(--muted);font-size:13px;padding:12px 0}@media(max-width:680px){.grid{grid-template-columns:1fr}.panel{padding:18px}.split{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand"><span class="mark">V</span>VOTE ARENA <span class="muted small">/ ADMIN</span></div><button id="logout" class="btn hidden">Sign out</button></div></header>
+<main class="wrap">
+<div class="intro"><div class="eyebrow">Platform administration</div><h1>Manage the arena.</h1><div class="muted">Create competitions, organise categories and manage contestants.</div></div>
+<div id="message" class="hidden"></div>
+<section id="connection" class="panel">
+<h2>Connect to Vote Arena API</h2>
+<div class="field"><label for="api">API base URL</label><input id="api" type="url" placeholder="https://your-worker.your-subdomain.workers.dev" autocomplete="url"></div>
+<div class="row"><button id="saveApi" class="btn primary">Save API address</button><span class="muted small">Use the deployed Cloudflare Worker URL.</span></div>
+</section>
+<section id="auth" class="panel">
+<h2>Administrator sign in</h2>
+<div class="grid"><div class="field"><label for="email">ADMIN EMAIL</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com"></div><div class="field"><label for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Your administrator password"></div></div>
+<button id="login" class="btn primary">Sign in</button>
+<p class="muted small">The first administrator is provisioned securely through the one-time bootstrap endpoint, not public registration.</p>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel">
+<div class="split"><div><div class="eyebrow">Workspace</div><h2 style="margin:5px 0">Competitions</h2></div><button id="refresh" class="btn">Refresh</button></div>
+<div id="competitionList" class="list"><div class="empty">Loading competitions…</div></div>
+</div>
+<div class="panel">
+<h2>Create a competition</h2>
+<div class="grid"><div class="field"><label for="title">COMPETITION TITLE</label><input id="title" maxlength="140" placeholder="e.g. Campus Awards 2027"></div><div class="field"><label for="slug">URL SLUG</label><input id="slug" maxlength="90" placeholder="campus-awards-2027"></div></div>
+<div class="field"><label for="description">DESCRIPTION</label><textarea id="description" maxlength="3000" placeholder="Tell voters what this competition is about."></textarea></div>
+<div class="row"><button id="create" class="btn primary">Create draft competition</button><span class="muted small">New competitions start as drafts.</span></div>
+</div>
+<div class="panel">
+<h2>Manage selected competition</h2>
+<div class="field"><label for="selected">SELECT COMPETITION</label><select id="selected"><option value="">Choose a competition</option></select></div>
+<div class="grid">
+<div><h2 style="font-size:16px">Add category</h2><div class="field"><label for="categoryName">CATEGORY NAME</label><input id="categoryName" placeholder="e.g. Best Student Leader"></div><div class="field"><label for="categoryDescription">DESCRIPTION</label><input id="categoryDescription" placeholder="Optional description"></div><button id="addCategory" class="btn">Add category</button></div>
+<div><h2 style="font-size:16px">Add contestant</h2><div class="field"><label for="contestantName">CONTESTANT NAME</label><input id="contestantName" placeholder="Full name"></div><div class="field"><label for="contestantCategory">CATEGORY</label><select id="contestantCategory"><option value="">Load categories first</option></select></div><div class="field"><label for="contestantBio">SHORT BIO</label><input id="contestantBio" placeholder="Optional profile description"></div><button id="addContestant" class="btn">Add contestant</button></div>
+</div>
+<div class="field" style="margin-top:20px"><label>COMPETITION STATUS</label><div class="row"><button class="btn" data-status="scheduled">Schedule</button><button class="btn" data-status="open">Open voting</button><button class="btn" data-status="closed">Close voting</button><button class="btn" data-status="published">Publish results</button></div><p class="muted small">Results can only be published after voting is closed. Keep the competition in draft until its categories and contestants are ready.</p></div>
+</div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("va_admin_token") || "";
+let competitions = [];
+let categories = [];
+function message(text,error=false){$("message").textContent=text;$("message").className="notice"+(error?" error":"");}
+function apiBase(){return $("api").value.trim().replace(/\/+$/,"");}
+$("api").value=localStorage.getItem("va_api_url")||"";
+$("saveApi").onclick=()=>{const v=apiBase();if(!/^https:\/\//.test(v)){message("Enter the HTTPS address of your deployed Worker.",true);return;}localStorage.setItem("va_api_url",v);message("API address saved.");};
+async function call(path,options={}){if(!apiBase())throw new Error("Save your Cloudflare Worker API address first.");const headers={"content-type":"application/json",...(options.headers||{})};if(token)headers.authorization="Bearer "+token;const res=await fetch(apiBase()+path,{...options,headers});const data=await res.json().catch(()=>({error:"The API returned an unreadable response."}));if(!res.ok)throw new Error(data.error||"Request failed.");return data;}
+function setLoggedIn(on){$("auth").classList.toggle("hidden",on);$("dashboard").classList.toggle("hidden",!on);$("logout").classList.toggle("hidden",!on);}
+async function loadCompetitions(){const data=await call("/api/admin/competitions");competitions=data.competitions||[];$("competitionList").innerHTML=competitions.length?competitions.map(c=>'<div class="item"><div class="split"><div><strong>'+escapeHtml(c.title)+'</strong><div class="muted small">'+escapeHtml(c.slug)+'</div></div><span class="pill">'+escapeHtml(c.status)+'</span></div></div>').join(''):'<div class="empty">No competitions yet. Create your first draft below.</div>';$("selected").innerHTML='<option value="">Choose a competition</option>'+competitions.map(c=>'<option value="'+c.id+'">'+escapeHtml(c.title)+' · '+c.status+'</option>').join('');}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadCategories(){const id=$("selected").value;categories=[];$("contestantCategory").innerHTML='<option value="">Loading…</option>';if(!id){$("contestantCategory").innerHTML='<option value="">Choose competition first</option>';return;}const c=competitions.find(x=>x.id===id);const data=await call("/api/competitions/"+encodeURIComponent(c.slug));categories=data.categories||[];$("contestantCategory").innerHTML='<option value="">Choose category</option>'+categories.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join('');}
+$("login").onclick=async()=>{try{const data=await call("/api/admin/login",{method:"POST",body:JSON.stringify({email:$("email").value,password:$("password").value})});token=data.token;sessionStorage.setItem("va_admin_token",token);setLoggedIn(true);await loadCompetitions();message("Signed in successfully.");}catch(e){message(e.message,true);}};
+$("logout").onclick=()=>{token="";sessionStorage.removeItem("va_admin_token");setLoggedIn(false);message("You have signed out.");};
+$("refresh").onclick=async()=>{try{await loadCompetitions();message("Competition list refreshed.");}catch(e){message(e.message,true);}};
+$("create").onclick=async()=>{try{const data=await call("/api/admin/competitions",{method:"POST",body:JSON.stringify({title:$("title").value,slug:$("slug").value,description:$("description").value})});message("Draft competition created: "+data.slug);$("title").value=$("slug").value=$("description").value="";await loadCompetitions();$("selected").value=data.id;await loadCategories();}catch(e){message(e.message,true);}};
+$("selected").onchange=async()=>{try{await loadCategories();}catch(e){message(e.message,true);}};
+$("addCategory").onclick=async()=>{try{const id=$("selected").value;if(!id)throw new Error("Choose a competition first.");const data=await call("/api/admin/competitions/"+id+"/categories",{method:"POST",body:JSON.stringify({name:$("categoryName").value,description:$("categoryDescription").value})});message("Category added.");$("categoryName").value=$("categoryDescription").value="";await loadCategories();}catch(e){message(e.message,true);}};
+$("addContestant").onclick=async()=>{try{const id=$("selected").value;if(!id)throw new Error("Choose a competition first.");const data=await call("/api/admin/competitions/"+id+"/contestants",{method:"POST",body:JSON.stringify({display_name:$("contestantName").value,category_id:$("contestantCategory").value,biography:$("contestantBio").value})});message("Contestant added. Their profile is approved.");$("contestantName").value=$("contestantBio").value="";}catch(e){message(e.message,true);}};
+document.querySelectorAll("[data-status]").forEach(btn=>btn.onclick=async()=>{try{const id=$("selected").value;if(!id)throw new Error("Choose a competition first.");await call("/api/admin/competitions/"+id+"/status",{method:"PATCH",body:JSON.stringify({status:btn.dataset.status})});message("Competition status updated to "+btn.dataset.status+".");await loadCompetitions();}catch(e){message(e.message,true);}});
+if(token){setLoggedIn(true);loadCompetitions().then(()=>message("Administrator session restored.")).catch(e=>{token="";sessionStorage.removeItem("va_admin_token");setLoggedIn(false);message(e.message,true);});}
+</script>
+</body></html>
