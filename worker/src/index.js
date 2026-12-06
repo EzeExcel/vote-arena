@@ -57,10 +57,9 @@ function response(data, status = 200, origin = "*") {
   }});
 }
 function getOrigin(request, env) {
-  const origin = request.headers.get("Origin") || "";
-  const allowed = (env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
-  if (!origin) return "null";
-  return allowed.includes(origin) ? origin : "null";
+  // Public API uses bearer-token authentication, not browser cookies.
+  // Wildcard CORS allows the admin dashboard and API testing clients to connect.
+  return "*";
 }
 async function bodyJson(request) {
   try { return await request.json(); } catch { return null; }
