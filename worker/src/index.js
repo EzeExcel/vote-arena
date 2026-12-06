@@ -98,7 +98,7 @@ export default {
         return response({ error: "Admin bootstrap is not configured." }, 503, origin);
       }
       const body = await bodyJson(request);
-      if (!body || body.bootstrap_secret !== env.ADMIN_BOOTSTRAP_SECRET) return response({ error: "Invalid bootstrap credentials." }, 401, origin);
+      if (!body || typeof body.bootstrap_secret !== "string" || body.bootstrap_secret.trim() !== String(env.ADMIN_BOOTSTRAP_SECRET).trim()) return response({ error: "Invalid bootstrap credentials." }, 401, origin);
       const existing = await env.DB.prepare("SELECT COUNT(*) AS count FROM admins").first();
       if ((existing?.count || 0) > 0) return response({ error: "An administrator already exists. Bootstrap is locked." }, 409, origin);
       if (!validText(body.email, 254) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email) || typeof body.password !== "string" || body.password.length < 12) {
